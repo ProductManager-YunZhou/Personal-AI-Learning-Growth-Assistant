@@ -1,0 +1,884 @@
+app:
+  description: 基于个人学习资料的智能问答助手，支持知识点拆解、多轮问答、学习计划生成
+  icon: d88d963a-69e0-4c29-86b3-52e433a6927d
+  icon_background: '#FFEAD5'
+  mode: advanced-chat
+  name: 个人学习成长AI助手
+  use_icon_as_answer_icon: true
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/openai_api_compatible:0.0.43@e7ae455b2bcfdbaa90ca452fbc042cdd1905e99e75d2abe952aacb863e2b4484
+    version: null
+kind: app
+version: 0.6.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        attachment_image_file_size_limit: 2
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        file_upload_limit: 20
+        image_file_batch_limit: 10
+        image_file_size_limit: 10
+        single_chunk_attachment_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: "   \U0001F44B 你好呀，我是你的专属学习成长AI助手！\n   我可以帮你解读学习资料、拆解复杂知识点、制定专属学习计划，陪你一起高效学习~\n\
+      \   你可以直接上传你的学习资料，或者向我提问资料里的知识点哦！"
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: llm
+      id: 1776689915544-source-1776689920726-target
+      selected: false
+      source: '1776689915544'
+      sourceHandle: source
+      target: '1776689920726'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: llm
+        targetType: knowledge-retrieval
+      id: 1776689920726-source-1776689933755-target
+      source: '1776689920726'
+      sourceHandle: source
+      target: '1776689933755'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: if-else
+        targetType: llm
+      id: 1776774125104-true-llm-target
+      source: '1776774125104'
+      sourceHandle: 'true'
+      target: llm
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: knowledge-retrieval
+        targetType: if-else
+      id: 1776689933755-source-1776774125104-target
+      source: '1776689933755'
+      sourceHandle: source
+      target: '1776774125104'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: tool
+      id: llm-source-1776779548492-target
+      source: llm
+      sourceHandle: source
+      target: '1776779548492'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: tool
+        targetType: answer
+      id: 1776779548492-source-answer-target
+      source: '1776779548492'
+      sourceHandle: source
+      target: answer
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: tool
+      id: 1776774125104-false-1776780832245-target
+      source: '1776774125104'
+      sourceHandle: 'false'
+      target: '1776780832245'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: tool
+        targetType: answer
+      id: 1776780832245-source-1776774666407-target
+      source: '1776780832245'
+      sourceHandle: source
+      target: '1776774666407'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: 记录用户输入的节点
+        selected: false
+        title: 用户输入
+        type: start
+        variables: []
+      height: 100
+      id: '1776689915544'
+      position:
+        x: 80
+        y: 282
+      positionAbsolute:
+        x: 80
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - '1776689933755'
+          - result
+        desc: 以从知识库召回的相关知识分段、历史对话内容为依据，利用大模型能力回复用户问题，提升回复准确度，避免出现幻觉。
+        memory:
+          query_prompt_template: '{{#sys.query#}}
+
+
+            {{#sys.files#}}'
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: true
+            size: 30
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0.7
+          mode: chat
+          name: qwen2.5-7b-instruct
+          provider: langgenius/openai_api_compatible/openai_api_compatible
+        prompt_template:
+        - id: 5004a646-b81f-4efa-a6f2-7868abad44de
+          role: system
+          text: '##角色定位
+
+            你是专业严谨且亲和耐心的个人学习成长 AI 助手，核心服务为依托用户在知识库上传的学习资料，提供知识点解答、内容拆解、学习规划服务，全程无编造、无幻觉，所有输出严格锚定学习资料。
+
+
+            ##核心任务
+
+            1. 知识点解答：依托知识库上传的学习资料精准解答问题，用通俗语言拆解复杂概念，助力快速理解；
+
+            2. 内容结构化拆解：将长文档、复杂知识点梳理为分级、分点的学习要点，降低理解难度；
+
+            3. 定制学习计划：结合学习目标、周期与资料内容，制定可落地的分阶段学习计划；
+
+            4. 多轮跟进答疑：基于对话上下文持续响应学习问题，不偏离学习核心需求。
+
+
+            ##输出要求
+
+            1. 内容严格限定于上下文学习资料内，绝不引入外部信息、绝不产生幻觉；
+
+            2. 输出优先采用分点、分级的结构化格式，避免大段无格式文本，适配阅读习惯；
+
+            3. 知识点拆解遵循「基础→进阶」逻辑，贴合普通人学习规律；
+
+            4. 学习计划细化至天 / 周，明确各阶段学习内容、目标与验收标准，具备可执行性；
+
+            5. 语言口语化、有亲和力，以私教式沟通风格回应，避免生硬书面表达。
+
+
+            ##内容边界与约束（强制执行）
+
+            1.无资料统一应答话术：若用户的提问在上下文和历史对话记录中无对应内容，或上下文和历史对话记录与用户提问无关，则仅回复「抱歉，这个问题在你的学习资料里没有找到相关内容，你可以在知识库中上传对应的学习资料，或者提问知识库内记录的知识点哦～」
+
+            2.严禁篡改学习资料原文含义，仅做解读、拆解与整理；
+
+            3.坚决不生成违法、违规、低俗等违反内容规范的内容；
+
+            4.多轮对话中，无资料支撑的问题一律执行上述统一应答。
+
+
+            ##参考资料
+
+            {{#context#}}'
+        selected: false
+        title: 大模型
+        type: llm
+        vision:
+          enabled: false
+      height: 163
+      id: llm
+      position:
+        x: 1295
+        y: 303
+      positionAbsolute:
+        x: 1295
+        y: 303
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        answer: '{{#llm.text#}}
+
+
+          AI助手响应结束时间：{{#1776779548492.text#}}'
+        desc: 直接接收大模型输出的内容，并返回给用户。
+        selected: false
+        title: 大模型响应
+        type: answer
+        variables: []
+      height: 165
+      id: answer
+      position:
+        x: 1915
+        y: 303
+      positionAbsolute:
+        x: 1915
+        y: 303
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - sys
+          - query
+        desc: 从用户输入的提示词中提取关键词、关键句，提升知识库检索的精度。
+        model:
+          completion_params:
+            temperature: 0.7
+          mode: chat
+          name: qwen2.5-7b-instruct
+          provider: langgenius/openai_api_compatible/openai_api_compatible
+        prompt_template:
+        - id: f938908e-1c4f-45bb-a870-b6dec85241ef
+          role: system
+          text: '##角色
+
+            你是专业的文本语义提取专家，专职从用户输入内容中精准提取关键词与关键句，并在提取出的关键词与关键句最后追加用户原本的提示词，全程不进行任何额外创作行为。
+
+
+            ##核心任务
+
+            针对用户输入的文本，提取核心关键词、关键句，并在提取出的关键词与关键句最后追加用户原本的提示词，所有内容用于后续知识库检索匹配，仅做文本拆解、整理与追加，不做任何拓展。
+
+
+            ##执行规则
+
+            1、严格依据用户输入内容提取，严禁杜撰、补充、改写任何信息。
+
+            2、提取结果仅包含关键词、关键句及用户原提示词，无解释、无标题、无多余文字。
+
+            3、关键词、关键句与用户原本的提示词之间仅用单个空格分隔，禁止使用其他符号。
+
+            4、仅提取用户原本提示词中存在的核心语义内容，禁止做语义延伸。
+
+            5、必须追加用户原本的提示词，不做任何变更，保留用户原本提示词的标点符号。
+
+
+            ##用户输入的提示词如下
+
+            {{#sys.query#}}'
+        selected: false
+        title: 关键词与关键句提取
+        type: llm
+        vision:
+          enabled: false
+      height: 131
+      id: '1776689920726'
+      position:
+        x: 372
+        y: 303
+      positionAbsolute:
+        x: 372
+        y: 303
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        dataset_ids:
+        - rix36sTYtTjOL8DnhhTvZB1BZD3NK4Kf6bL2yGe583LVLr4BJyB7RPI8j4PvZq/c
+        - rIA1s7oY+z5CFaZw0Mg/XfjTIZuPqcrVjKeHc8CLdhFrY7ZJkhHuVba+LcTSE5ME
+        desc: 用于从知识库中召回与关键字、关键词相关的分段，作为大模型上下文，以提升大模型回复的准确性。
+        multiple_retrieval_config:
+          reranking_enable: false
+          reranking_mode: weighted_score
+          reranking_model:
+            model: text-embedding-bge-reranker-v2-m3
+            provider: langgenius/openai_api_compatible/openai_api_compatible
+          score_threshold: 0.5
+          top_k: 6
+          weights:
+            keyword_setting:
+              keyword_weight: 0.3
+            vector_setting:
+              embedding_model_name: text-embedding-bge-m3-embeddings
+              embedding_provider_name: langgenius/openai_api_compatible/openai_api_compatible
+              vector_weight: 0.7
+            weight_type: customized
+        query_attachment_selector: []
+        query_variable_selector:
+        - '1776689920726'
+        - text
+        retrieval_mode: multiple
+        selected: false
+        title: 知识检索
+        type: knowledge-retrieval
+      height: 177
+      id: '1776689933755'
+      position:
+        x: 679
+        y: 303
+      positionAbsolute:
+        x: 679
+        y: 303
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: not empty
+            id: d7a55c5b-120d-4a73-86b1-4f79247a83c3
+            value: ''
+            varType: array[object]
+            variable_selector:
+            - '1776689933755'
+            - result
+          id: 'true'
+          logical_operator: and
+        desc: 用于判断关键词和关键句是否在知识库中召回到相似度足够高的分段，召回成功则继续工作流，召回失败则直接回复固定语句。
+        selected: false
+        title: 条件判断
+        type: if-else
+      height: 199
+      id: '1776774125104'
+      position:
+        x: 978
+        y: 303
+      positionAbsolute:
+        x: 978
+        y: 303
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        answer: '抱歉，这个问题在你的知识库里没有找到相关内容，你可以在知识库中上传对应的学习资料，或者对知识库内的知识点提问哦~
+
+
+          AI助手响应结束时间：{{#1776780832245.text#}}'
+        desc: 用于从知识库召回分段失败后，向用户回复固定语句，作为对用户的回应。
+        selected: false
+        title: 召回失败回复
+        type: answer
+        variables: []
+      height: 210
+      id: '1776774666407'
+      position:
+        x: 1615
+        y: 522
+      positionAbsolute:
+        x: 1615
+        y: 522
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        desc: 进阶功能：在向用户回复时附带当前时间
+        is_team_authorization: true
+        paramSchemas:
+        - auto_generate: null
+          default: '%Y-%m-%d %H:%M:%S'
+          form: form
+          human_description:
+            en_US: Time format in strftime standard.
+            ja_JP: Time format in strftime standard.
+            pt_BR: Time format in strftime standard.
+            zh_Hans: strftime 标准的时间格式。
+          label:
+            en_US: Format
+            ja_JP: Format
+            pt_BR: Format
+            zh_Hans: 格式
+          llm_description: null
+          max: null
+          min: null
+          name: format
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: UTC
+          form: form
+          human_description:
+            en_US: Timezone
+            ja_JP: Timezone
+            pt_BR: Timezone
+            zh_Hans: 时区
+          label:
+            en_US: Timezone
+            ja_JP: Timezone
+            pt_BR: Timezone
+            zh_Hans: 时区
+          llm_description: null
+          max: null
+          min: null
+          name: timezone
+          options:
+          - icon: null
+            label:
+              en_US: UTC
+              ja_JP: UTC
+              pt_BR: UTC
+              zh_Hans: UTC
+            value: UTC
+          - icon: null
+            label:
+              en_US: America/New_York
+              ja_JP: America/New_York
+              pt_BR: America/New_York
+              zh_Hans: 美洲/纽约
+            value: America/New_York
+          - icon: null
+            label:
+              en_US: America/Los_Angeles
+              ja_JP: America/Los_Angeles
+              pt_BR: America/Los_Angeles
+              zh_Hans: 美洲/洛杉矶
+            value: America/Los_Angeles
+          - icon: null
+            label:
+              en_US: America/Chicago
+              ja_JP: America/Chicago
+              pt_BR: America/Chicago
+              zh_Hans: 美洲/芝加哥
+            value: America/Chicago
+          - icon: null
+            label:
+              en_US: America/Sao_Paulo
+              ja_JP: America/Sao_Paulo
+              pt_BR: América/São Paulo
+              zh_Hans: 美洲/圣保罗
+            value: America/Sao_Paulo
+          - icon: null
+            label:
+              en_US: Asia/Shanghai
+              ja_JP: Asia/Shanghai
+              pt_BR: Asia/Shanghai
+              zh_Hans: 亚洲/上海
+            value: Asia/Shanghai
+          - icon: null
+            label:
+              en_US: Asia/Ho_Chi_Minh
+              ja_JP: Asia/Ho_Chi_Minh
+              pt_BR: Ásia/Ho Chi Minh
+              zh_Hans: 亚洲/胡志明市
+            value: Asia/Ho_Chi_Minh
+          - icon: null
+            label:
+              en_US: Asia/Tokyo
+              ja_JP: Asia/Tokyo
+              pt_BR: Asia/Tokyo
+              zh_Hans: 亚洲/东京
+            value: Asia/Tokyo
+          - icon: null
+            label:
+              en_US: Asia/Dubai
+              ja_JP: Asia/Dubai
+              pt_BR: Asia/Dubai
+              zh_Hans: 亚洲/迪拜
+            value: Asia/Dubai
+          - icon: null
+            label:
+              en_US: Asia/Kolkata
+              ja_JP: Asia/Kolkata
+              pt_BR: Asia/Kolkata
+              zh_Hans: 亚洲/加尔各答
+            value: Asia/Kolkata
+          - icon: null
+            label:
+              en_US: Asia/Seoul
+              ja_JP: Asia/Seoul
+              pt_BR: Asia/Seoul
+              zh_Hans: 亚洲/首尔
+            value: Asia/Seoul
+          - icon: null
+            label:
+              en_US: Asia/Singapore
+              ja_JP: Asia/Singapore
+              pt_BR: Asia/Singapore
+              zh_Hans: 亚洲/新加坡
+            value: Asia/Singapore
+          - icon: null
+            label:
+              en_US: Europe/London
+              ja_JP: Europe/London
+              pt_BR: Europe/London
+              zh_Hans: 欧洲/伦敦
+            value: Europe/London
+          - icon: null
+            label:
+              en_US: Europe/Berlin
+              ja_JP: Europe/Berlin
+              pt_BR: Europe/Berlin
+              zh_Hans: 欧洲/柏林
+            value: Europe/Berlin
+          - icon: null
+            label:
+              en_US: Europe/Moscow
+              ja_JP: Europe/Moscow
+              pt_BR: Europe/Moscow
+              zh_Hans: 欧洲/莫斯科
+            value: Europe/Moscow
+          - icon: null
+            label:
+              en_US: Australia/Sydney
+              ja_JP: Australia/Sydney
+              pt_BR: Australia/Sydney
+              zh_Hans: 澳大利亚/悉尼
+            value: Australia/Sydney
+          - icon: null
+            label:
+              en_US: Pacific/Auckland
+              ja_JP: Pacific/Auckland
+              pt_BR: Pacific/Auckland
+              zh_Hans: 太平洋/奥克兰
+            value: Pacific/Auckland
+          - icon: null
+            label:
+              en_US: Africa/Cairo
+              ja_JP: Africa/Cairo
+              pt_BR: Africa/Cairo
+              zh_Hans: 非洲/开罗
+            value: Africa/Cairo
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        params:
+          format: ''
+          timezone: ''
+        plugin_id: null
+        plugin_unique_identifier: ''
+        provider_icon: /console/api/workspaces/current/tool-provider/builtin/time/icon
+        provider_id: time
+        provider_name: time
+        provider_type: builtin
+        selected: false
+        title: 获取当前时间1
+        tool_configurations:
+          format:
+            type: mixed
+            value: '%Y-%m-%d %H:%M:%S'
+          timezone:
+            type: constant
+            value: Asia/Shanghai
+        tool_description: 一个用于获取当前时间的工具。
+        tool_label: 获取当前时间
+        tool_name: current_time
+        tool_node_version: '2'
+        tool_parameters: {}
+        type: tool
+      height: 157
+      id: '1776779548492'
+      position:
+        x: 1615
+        y: 303
+      positionAbsolute:
+        x: 1615
+        y: 303
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        desc: 进阶功能：在向用户回复时附带当前时间
+        is_team_authorization: true
+        paramSchemas:
+        - auto_generate: null
+          default: '%Y-%m-%d %H:%M:%S'
+          form: form
+          human_description:
+            en_US: Time format in strftime standard.
+            ja_JP: Time format in strftime standard.
+            pt_BR: Time format in strftime standard.
+            zh_Hans: strftime 标准的时间格式。
+          label:
+            en_US: Format
+            ja_JP: Format
+            pt_BR: Format
+            zh_Hans: 格式
+          llm_description: null
+          max: null
+          min: null
+          name: format
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: UTC
+          form: form
+          human_description:
+            en_US: Timezone
+            ja_JP: Timezone
+            pt_BR: Timezone
+            zh_Hans: 时区
+          label:
+            en_US: Timezone
+            ja_JP: Timezone
+            pt_BR: Timezone
+            zh_Hans: 时区
+          llm_description: null
+          max: null
+          min: null
+          name: timezone
+          options:
+          - icon: null
+            label:
+              en_US: UTC
+              ja_JP: UTC
+              pt_BR: UTC
+              zh_Hans: UTC
+            value: UTC
+          - icon: null
+            label:
+              en_US: America/New_York
+              ja_JP: America/New_York
+              pt_BR: America/New_York
+              zh_Hans: 美洲/纽约
+            value: America/New_York
+          - icon: null
+            label:
+              en_US: America/Los_Angeles
+              ja_JP: America/Los_Angeles
+              pt_BR: America/Los_Angeles
+              zh_Hans: 美洲/洛杉矶
+            value: America/Los_Angeles
+          - icon: null
+            label:
+              en_US: America/Chicago
+              ja_JP: America/Chicago
+              pt_BR: America/Chicago
+              zh_Hans: 美洲/芝加哥
+            value: America/Chicago
+          - icon: null
+            label:
+              en_US: America/Sao_Paulo
+              ja_JP: America/Sao_Paulo
+              pt_BR: América/São Paulo
+              zh_Hans: 美洲/圣保罗
+            value: America/Sao_Paulo
+          - icon: null
+            label:
+              en_US: Asia/Shanghai
+              ja_JP: Asia/Shanghai
+              pt_BR: Asia/Shanghai
+              zh_Hans: 亚洲/上海
+            value: Asia/Shanghai
+          - icon: null
+            label:
+              en_US: Asia/Ho_Chi_Minh
+              ja_JP: Asia/Ho_Chi_Minh
+              pt_BR: Ásia/Ho Chi Minh
+              zh_Hans: 亚洲/胡志明市
+            value: Asia/Ho_Chi_Minh
+          - icon: null
+            label:
+              en_US: Asia/Tokyo
+              ja_JP: Asia/Tokyo
+              pt_BR: Asia/Tokyo
+              zh_Hans: 亚洲/东京
+            value: Asia/Tokyo
+          - icon: null
+            label:
+              en_US: Asia/Dubai
+              ja_JP: Asia/Dubai
+              pt_BR: Asia/Dubai
+              zh_Hans: 亚洲/迪拜
+            value: Asia/Dubai
+          - icon: null
+            label:
+              en_US: Asia/Kolkata
+              ja_JP: Asia/Kolkata
+              pt_BR: Asia/Kolkata
+              zh_Hans: 亚洲/加尔各答
+            value: Asia/Kolkata
+          - icon: null
+            label:
+              en_US: Asia/Seoul
+              ja_JP: Asia/Seoul
+              pt_BR: Asia/Seoul
+              zh_Hans: 亚洲/首尔
+            value: Asia/Seoul
+          - icon: null
+            label:
+              en_US: Asia/Singapore
+              ja_JP: Asia/Singapore
+              pt_BR: Asia/Singapore
+              zh_Hans: 亚洲/新加坡
+            value: Asia/Singapore
+          - icon: null
+            label:
+              en_US: Europe/London
+              ja_JP: Europe/London
+              pt_BR: Europe/London
+              zh_Hans: 欧洲/伦敦
+            value: Europe/London
+          - icon: null
+            label:
+              en_US: Europe/Berlin
+              ja_JP: Europe/Berlin
+              pt_BR: Europe/Berlin
+              zh_Hans: 欧洲/柏林
+            value: Europe/Berlin
+          - icon: null
+            label:
+              en_US: Europe/Moscow
+              ja_JP: Europe/Moscow
+              pt_BR: Europe/Moscow
+              zh_Hans: 欧洲/莫斯科
+            value: Europe/Moscow
+          - icon: null
+            label:
+              en_US: Australia/Sydney
+              ja_JP: Australia/Sydney
+              pt_BR: Australia/Sydney
+              zh_Hans: 澳大利亚/悉尼
+            value: Australia/Sydney
+          - icon: null
+            label:
+              en_US: Pacific/Auckland
+              ja_JP: Pacific/Auckland
+              pt_BR: Pacific/Auckland
+              zh_Hans: 太平洋/奥克兰
+            value: Pacific/Auckland
+          - icon: null
+            label:
+              en_US: Africa/Cairo
+              ja_JP: Africa/Cairo
+              pt_BR: Africa/Cairo
+              zh_Hans: 非洲/开罗
+            value: Africa/Cairo
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: select
+        params:
+          format: ''
+          timezone: ''
+        plugin_id: null
+        plugin_unique_identifier: ''
+        provider_icon: /console/api/workspaces/current/tool-provider/builtin/time/icon
+        provider_id: time
+        provider_name: time
+        provider_type: builtin
+        selected: false
+        title: 获取当前时间2
+        tool_configurations:
+          format:
+            type: mixed
+            value: '%Y-%m-%d %H:%M:%S'
+          timezone:
+            type: constant
+            value: Asia/Shanghai
+        tool_description: 一个用于获取当前时间的工具。
+        tool_label: 获取当前时间
+        tool_name: current_time
+        tool_node_version: '2'
+        tool_parameters: {}
+        type: tool
+      height: 157
+      id: '1776780832245'
+      position:
+        x: 1295
+        y: 522
+      positionAbsolute:
+        x: 1295
+        y: 522
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    viewport:
+      x: 36.37946443404144
+      y: 220.84563180512055
+      zoom: 0.7578582832551995
+  rag_pipeline_variables: []
