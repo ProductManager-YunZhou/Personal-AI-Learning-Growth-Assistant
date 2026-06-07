@@ -70,9 +70,9 @@ Dify平台接入模型的方式有两种，考虑到经济成本和模型服务�
 
 dify配置的模型一般有三类，对话模型、嵌入模型（Embedding模型）、重排序模型（Rerank）。本项目必须的模型是对话模型和嵌入模型，重排模型非必须，仅提升检索精度。以下是我在本项目中选择的模型：
 
-- 对话模型：Qwen2.5-7B-instruct
-- Embedding 模型：BGE-M3-Embedding（国内常用开源模型）
-- 重排序模型：bge-reranker-v2-m3-GGUF（开源重排序模型）
+- 对话模型：Qwen2.5-7B-instruct 量化规格：Q4_K_M
+- Embedding 模型：BGE-M3-Embedding（国内常用开源模型） 量化规格：Q4_K_M
+- 重排序模型：bge-reranker-v2-m3-GGUF（开源重排序模型） 量化规格：Q8_0
 
 使用过程中遇到的问题及解决方法：
 
