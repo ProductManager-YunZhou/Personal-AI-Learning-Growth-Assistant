@@ -51,7 +51,9 @@ workflow:
       number_limits: 3
     opening_statement: '👋 你好呀，我是你的专属学习成长AI助手！
 
-      我可以帮你解读知识库中的学习资料、拆解复杂知识点、查找个人笔记，陪你一起高效学习，关于知识库中相关资料的问题，你可以随时向我提问哦！'
+      我可以帮你解读学习资料、精准检索学习内容、拆解复杂知识点，陪你一起高效学习。
+
+      关于知识库已存内容的任何问题，你可以随时向我提问哦！'
     retriever_resource:
       enabled: true
     sensitive_word_avoidance:
@@ -187,6 +189,7 @@ workflow:
             size: 10
         model:
           completion_params:
+            enable_thinking: false
             temperature: 0.7
           mode: chat
           name: qwen2.5-7b-instruct
@@ -242,7 +245,7 @@ workflow:
           AI助手响应时间：{{#1780756407544.text#}}'
         desc: 直接接收大模型输出的内容，并返回给用户。
         selected: false
-        title: 大模型响应
+        title: 召回成功回复
         type: answer
         variables: []
       height: 165
@@ -262,6 +265,7 @@ workflow:
         dataset_ids:
         - rIA1s7oY+z5CFaZw0Mg/XfjTIZuPqcrVjKeHc8CLdhFrY7ZJkhHuVba+LcTSE5ME
         - rix36sTYtTjOL8DnhhTvZB1BZD3NK4Kf6bL2yGe583LVLr4BJyB7RPI8j4PvZq/c
+        desc: 用于从知识库中召回与关键字、关键词相关的分段，作为大模型上下文，以提升大模型回复的准确性。
         multiple_retrieval_config:
           reranking_enable: false
           reranking_mode: weighted_score
@@ -269,14 +273,14 @@ workflow:
             model: text-embedding-bge-reranker-v2-m3
             provider: langgenius/openai_api_compatible/openai_api_compatible
           score_threshold: 0.63
-          top_k: 6
+          top_k: 5
           weights:
             keyword_setting:
-              keyword_weight: 0.3
+              keyword_weight: 0.2
             vector_setting:
               embedding_model_name: text-embedding-bge-m3-embeddings
               embedding_provider_name: langgenius/openai_api_compatible/openai_api_compatible
-              vector_weight: 0.7
+              vector_weight: 0.8
             weight_type: customized
         query_attachment_selector: []
         query_variable_selector:
@@ -286,15 +290,15 @@ workflow:
         selected: false
         title: 知识检索
         type: knowledge-retrieval
-      height: 117
+      height: 177
       id: '1780755444475'
       position:
-        x: 682
+        x: 680.4842834334895
         y: 303
       positionAbsolute:
-        x: 682
+        x: 680.4842834334895
         y: 303
-      selected: true
+      selected: false
       sourcePosition: right
       targetPosition: left
       type: custom
@@ -345,7 +349,7 @@ workflow:
             assistant: ''
             user: ''
           window:
-            enabled: false
+            enabled: true
             size: 50
         model:
           completion_params:
@@ -397,7 +401,7 @@ workflow:
 
             {{#context#}}'
         selected: false
-        title: 大语言模型
+        title: 大语言模型处理
         type: llm
         vision:
           enabled: false
@@ -415,6 +419,7 @@ workflow:
       type: custom
       width: 241
     - data:
+        desc: 进阶功能：在向用户回复时附带当前时间
         is_team_authorization: true
         paramSchemas:
         - auto_generate: null
@@ -615,7 +620,7 @@ workflow:
         tool_node_version: '2'
         tool_parameters: {}
         type: tool
-      height: 113
+      height: 157
       id: '1780756407544'
       position:
         x: 983
@@ -634,7 +639,7 @@ workflow:
 
           AI助手响应时间：{{#1780756407544.text#}}'
         desc: 用于从知识库召回分段失败后，向用户回复固定语句，作为对用户的回应。
-        selected: false
+        selected: true
         title: 召回失败回复
         type: answer
         variables: []
@@ -646,13 +651,13 @@ workflow:
       positionAbsolute:
         x: 1636
         y: 505
-      selected: false
+      selected: true
       sourcePosition: right
       targetPosition: left
       type: custom
       width: 241
     viewport:
-      x: 280.31282653123867
-      y: 319.54389781669704
-      zoom: 0.7578582832551992
+      x: -4.532465016581568
+      y: 22.097593641729333
+      zoom: 0.8705505632961256
   rag_pipeline_variables: []
