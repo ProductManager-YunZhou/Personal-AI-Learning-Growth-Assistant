@@ -47,6 +47,7 @@ Dify部署主要参考官方部署教程（https://docs.dify.ai/zh/self-host/qui
 1. 克隆Dify仓库到本地 ：官方提供的自动克隆命令为 `git clone --branch "$(curl -s https://api.github.com/repos/langgenius/dify/releases/latest | jq -r .tag_name)" https://github.com/langgenius/dify.git` ，其作用是自动查询Dify最新稳定版本并克隆。该命令需要提前安装Git、curl、jq三个工具，多数电脑默认未安装Git和jq，需要手动安装这些工具，其中jq在大多数场景下使用频率较低。使用此命令需注意以下事项：
    * 一是命令执行目录即为dify仓库下载位置，需提前选择合适路径；
    * 二是国内直接克隆GitHub仓库大概率超时或失败，即使成功速度也极慢，建议更换国内镜像或开启科学上网工具，实在不行就COPY仓库下载地址去资源下载工具下载。我自己采用的方法是在GitHub官方仓库确认稳定版本号（v1.13.0版本）后，直接下载该版本zip压缩包。建议大家下载的时候，选择带verified标记的版本，这些是官方验证的稳定版本。
+   ![dify版本选择](../4、其他文件/项目总结（一）图片附件/dify版本选择.png)
 2. 创建.env配置文件 ：进入dify的Docker目录，可看到.env.example模板文件，需复制此文件并重命名为.env，该步骤必不可少。修改配置文件时，使用文本编辑器打开.env文件，将光标移至文件末尾，添加 `COMPOSE_PROJECT_NAME=dify` 这一行，用于设置Docker中的应用组名称，便于识别和管理。对于首次本地安装，文件内其他默认数据库配置可保持不变。
 3. `docker compose up -d` 命令执行失败 ：进入`docker`目录并打开命令行，执行`docker compose up -d`启动服务。该命令会自动读取`docker-compose.yml`与`.env`配置文件，拉取 Dify 运行所需镜像、完成服务网络组网，并让所有服务在后台运行。但是，我执行此命令过程中出现镜像拉取失败问题。原因是此前我已在 Docker Desktop 中配置国内镜像加速器，但这些已配置的国内镜像源都已失效了；后续在网上查询并更换新的镜像地址后，依旧会出现连接超时，无法正常拉取镜像的情况。最后，哪怕有些镜像加速器能下载镜像，但很快也会触发 “请求过于频繁” 的限制。后来我经过详细了解，**目前国内多数公共 Docker 镜像加速器已停用或受限，变得不可用了**。最终的解决方案是打开科学上网工具，清空 Docker Desktop 中所有自定义镜像加速器配置，切换为 Docker 官方默认镜像源。重新执行命令后，镜像拉取与服务启动均顺利完成。
 
@@ -66,7 +67,8 @@ AMD 为自有 GPU 打造的开源 GPU 计算软件栈 ROCm，是其面向 AI 与
 
 #### 2.4 模型服务配置
 
-Dify平台接入模型的方式有两种，考虑到经济成本和模型服务的稳定性，在这个项目中我选择使用私有化部署模型。本地大语言模型 (LLM) 部署工具有很多，比如：ollama、OpenWebUI、vLLM、LM Studio等。这个项目中我选择使用 LM Studio 作为本地模型管理工具（闭源但免费），因为LM Studio提供UI界面且操作简洁，还集成了AI模型商店，可以很方便的下载AI模型，避免我去其他地方找模型资源了。
+Dify平台接入模型的方式有两种，考虑到经济成本和模型服务的稳定性，在这个项目中我选择使用私有化部署模型。本地大语言模型 (LLM) 部署工具有很多，比如：ollama、OpenWebUI、vLLM、LM Studio等。这个项目选择使用 LM Studio 作为本地模型管理工具（闭源但免费），因为LM Studio提供UI界面且操作简洁，还集成了AI模型商店，可以很方便的下载AI模型，避免我去其他地方找模型资源了。
+![LM界面](../4、其他文件/项目总结（一）图片附件/image-1.png)
 
 dify配置的模型一般有三类，对话模型、嵌入模型（Embedding模型）、重排序模型（Rerank）。本项目必须的模型是对话模型和嵌入模型，重排模型非必须，仅提升检索精度。以下是我在本项目中选择的模型：
 
@@ -87,6 +89,7 @@ dify配置的模型一般有三类，对话模型、嵌入模型（Embedding模�
 配置过程中遇到的问题及解决方法：
 
 - 模型供应商选择：LM Studio 接入 Dify 应选择 OpenAI-API-compatible，因 LM Studio 兼容此标准
+  ![模型供应商](../4、其他文件/项目总结（一）图片附件/image.png)
 - 插件下载失败：Dify 默认使用 pip 下载插件，默认镜像源在国外使用时不稳定，需修改 Dify 文件夹中的 .env 文件，将 PyPI 镜像地址改为阿里云镜像 `https://mirrors.aliyun.com/pypi/simple/`，然后卸载并重启容器
 - 连接失败：Dify 在 Docker 容器中运行，无法通过 `127.0.0.1:8080` 直接访问主机的 LM Studio 服务，需将 API endpoint URL 修改为 `http://host.docker.internal:8080/v1`（Docker 内部特殊 DNS，自动解析为主机 IP）
 - 插件下载超时、陷入死循环：有一篇博客解决了这个问题-[彻底解决 Dify 插件安装超时卡住、无限循环、无法终止的问题（浏览器一键执行版）](https://blog.csdn.net/m0_74177164/article/details/159285626)
